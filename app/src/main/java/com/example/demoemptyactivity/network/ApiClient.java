@@ -13,7 +13,10 @@ public class ApiClient {
     // School server (Caddy HTTPS in front of the API, CA trusted via network_security_config).
     // For a local backend use e.g. http://10.0.2.2:5001/ from the emulator; changeable at runtime
     // via the "Serwer" button on the login screen.
-    public static final String DEFAULT_BASE_URL = "https://192.168.0.10/";
+    // Caddy only proxies /goonbank/api/* to the backend (strips the /goonbank prefix).
+    public static final String DEFAULT_BASE_URL = "https://192.168.0.10/goonbank/";
+    // Saved by earlier versions; Caddy no longer routes it, so treat it as the new default.
+    private static final String OLD_DEFAULT_BASE_URL = "https://192.168.0.10/";
     private static final String PREFS = "goonbank";
     private static final String KEY_URL = "base_url";
 
@@ -23,6 +26,7 @@ public class ApiClient {
     public static void init(Context ctx) {
         if (baseUrl == null) {
             baseUrl = prefs(ctx).getString(KEY_URL, DEFAULT_BASE_URL);
+            if (OLD_DEFAULT_BASE_URL.equals(baseUrl)) baseUrl = DEFAULT_BASE_URL;
         }
     }
 
