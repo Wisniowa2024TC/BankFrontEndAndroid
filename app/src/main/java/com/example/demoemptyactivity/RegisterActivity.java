@@ -59,6 +59,10 @@ public class RegisterActivity extends AppCompatActivity {
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         findViewById(R.id.btn_go_login).setOnClickListener(v -> finish());
         btnRegister.setOnClickListener(v -> register());
+        ((EditText) findViewById(R.id.password2)).setOnEditorActionListener((v, actionId, e) -> {
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) { register(); return true; }
+            return false;
+        });
         Ui.clearErrorOnEdit(findViewById(R.id.first_name_layout), findViewById(R.id.last_name_layout),
                 findViewById(R.id.email_layout), findViewById(R.id.password_layout), findViewById(R.id.password2_layout));
     }

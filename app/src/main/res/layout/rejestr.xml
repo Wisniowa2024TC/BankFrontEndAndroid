@@ -51,15 +51,20 @@
                 android:text="Powrót"
                 app:icon="@drawable/ic_arrow_back" />
 
+            <!-- Fixed height + autosize: some phones' system fonts are wider and used to wrap
+                 "GOONBANKU" onto a third line. -->
             <TextView
-                android:layout_width="180dp"
-                android:layout_height="wrap_content"
+                android:layout_width="190dp"
+                android:layout_height="76dp"
                 android:layout_marginTop="12dp"
                 android:fontFamily="sans-serif-black"
-            android:textStyle="bold"
+                android:maxLines="2"
                 android:text="Dołącz do\nGOONBANKU"
                 android:textColor="@color/pink_primary"
-                android:textSize="27sp" />
+                android:textStyle="bold"
+                app:autoSizeMaxTextSize="27sp"
+                app:autoSizeMinTextSize="16sp"
+                app:autoSizeTextType="uniform" />
 
             <TextView
                 android:layout_width="170dp"
