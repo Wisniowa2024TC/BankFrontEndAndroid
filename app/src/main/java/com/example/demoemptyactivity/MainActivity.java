@@ -196,7 +196,7 @@ public class MainActivity extends AppCompatActivity {
             public void onFailure(Call<LoginResponse> call, Throwable t) {
                 if (isFinishing()) return;
                 setLoading(false);
-                snack("Brak połączenia z serwerem (" + ApiClient.getBaseUrl() + ")");
+                snack("Brak połączenia z serwerem (" + ApiClient.getBaseUrl() + "): " + t);
             }
         });
     }

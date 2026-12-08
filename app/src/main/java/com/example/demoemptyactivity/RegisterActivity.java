@@ -112,7 +112,7 @@ public class RegisterActivity extends AppCompatActivity {
             public void onFailure(Call<AccountResponse> call, Throwable t) {
                 if (isFinishing()) return;
                 setLoading(false);
-                snack("Brak połączenia z serwerem");
+                snack("Brak połączenia z serwerem: " + t);
             }
         });
     }

@@ -299,14 +299,6 @@ public class BankMainActivity extends AppCompatActivity {
         EditText titleInput = view.findViewById(R.id.transfer_title);
         TextView hint = view.findViewById(R.id.transfer_balance);
 
-        ChipGroup chips = view.findViewById(R.id.amount_chips);
-        for (int i = 0; i < chips.getChildCount(); i++) {
-            Chip c = (Chip) chips.getChildAt(i);
-            c.setOnClickListener(v -> {
-                amountInput.setText(c.getText());
-                amountInput.setSelection(amountInput.length());
-            });
-        }
 
         recipientLayout.setEndIconOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
