@@ -14,6 +14,7 @@
         <trust-anchors>
             <certificates src="system" />
             <certificates src="@raw/goonbank_server_ca" />
+            <certificates src="@raw/caddy_root" />
         </trust-anchors>
     </base-config>
 </network-security-config>
