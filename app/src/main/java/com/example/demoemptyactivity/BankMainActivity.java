@@ -338,7 +338,7 @@ public class BankMainActivity extends AppCompatActivity {
                 boolean ok = true;
                 String target = null, blihCode = null;
                 if (send) {
-                    target = recipient.getText().toString().replaceAll("\\s", "").toLowerCase(Locale.ROOT);
+                    target = recipient.getText().toString().replaceAll("\\s", "");
                     String err = recipientError(target);
                     if (err != null) { recipientLayout.setError(err); ok = false; }
                 } else {
@@ -357,14 +357,16 @@ public class BankMainActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    private String recipientError(String id) {
-        if (id.isEmpty()) return "Podaj ID konta odbiorcy";
-        if (id.matches("\\d{26}")) return "Serwer nie wspiera numeru konta — użyj ID do przelewów odbiorcy";
-        if (!AccountResponse.isAccountId(id)) return "Nieprawidłowe ID (format: 1a2b3c4d-…)";
-        if (id.equalsIgnoreCase(Session.accountId)) return "To Twoje własne konto";
+    private String recipientError(String accountNumber) {
+        if (accountNumber.isEmpty()) return "Podaj numer konta odbiorcy";
+        if (!accountNumber.matches("\\d{26}")) {
+            return "Nieprawidłowy numer konta (wymagane 26 cyfr)";
+        }
+        if (accountNumber.equals(Session.accountNo)) {
+            return "To Twoje własne konto";
+        }
         return null;
     }
-
     /** Parses the amount field, showing an error on it and returning null if it is invalid. */
     private Double parseAmount(TextInputLayout layout, EditText input, boolean mustCoverBalance) {
         double amount;
@@ -405,7 +407,7 @@ public class BankMainActivity extends AppCompatActivity {
         if (transferInFlight) return;
         transferInFlight = true;
         CreateTransactionRequest req = new CreateTransactionRequest(
-                Session.accountId, target, amount, CreateTransactionRequest.TYPE_TRANSFER, title);
+                Session.accountNo, target, amount, "" + CreateTransactionRequest.TYPE_TRANSFER, title);
         ApiClient.getApiService().createTransaction(Session.bearer(), req).enqueue(new Callback<TransactionResponse>() {
             @Override
             public void onResponse(Call<TransactionResponse> call, Response<TransactionResponse> response) {

@@ -29,7 +29,6 @@
                 <ImageView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:adjustViewBounds="true"
                     android:contentDescription="Astolfo"
                     android:src="@drawable/astolforejestr" />
             </FrameLayout>
@@ -139,11 +138,11 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:hint="E-mail"
-                        app:startIconDrawable="@drawable/ic_mail"
                         app:boxCornerRadiusBottomEnd="16dp"
                         app:boxCornerRadiusBottomStart="16dp"
                         app:boxCornerRadiusTopEnd="16dp"
-                        app:boxCornerRadiusTopStart="16dp">
+                        app:boxCornerRadiusTopStart="16dp"
+                        app:startIconDrawable="@drawable/ic_mail">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/email"
@@ -160,13 +159,13 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:hint="Hasło"
-                        app:startIconDrawable="@drawable/ic_lock"
                         app:boxCornerRadiusBottomEnd="16dp"
                         app:boxCornerRadiusBottomStart="16dp"
                         app:boxCornerRadiusTopEnd="16dp"
                         app:boxCornerRadiusTopStart="16dp"
                         app:endIconMode="password_toggle"
-                        app:helperText="Min. 6 znaków">
+                        app:helperText="Min. 6 znaków"
+                        app:startIconDrawable="@drawable/ic_lock">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/password"
@@ -183,12 +182,12 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:hint="Powtórz hasło"
-                        app:startIconDrawable="@drawable/ic_lock"
                         app:boxCornerRadiusBottomEnd="16dp"
                         app:boxCornerRadiusBottomStart="16dp"
                         app:boxCornerRadiusTopEnd="16dp"
                         app:boxCornerRadiusTopStart="16dp"
-                        app:endIconMode="password_toggle">
+                        app:endIconMode="password_toggle"
+                        app:startIconDrawable="@drawable/ic_lock">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/password2"
