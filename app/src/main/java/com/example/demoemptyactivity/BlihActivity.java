@@ -21,9 +21,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.security.MessageDigest;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.TimeZone;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -33,6 +36,8 @@ public class BlihActivity extends AppCompatActivity {
 
     private static final long CODE_TTL_MS = 120_000;
     private static final long POLL_MS = 1500;
+    // Backend fails a pending payment 2 minutes after the merchant initiated it.
+    private static final long PAYMENT_TTL_MS = 120_000;
 
     private TextView tvCode;
     private TextView tvTimer;
@@ -51,11 +56,13 @@ public class BlihActivity extends AppCompatActivity {
     private boolean actionInFlight = false;
     private boolean triedCreatingProfile = false;
     private AlertDialog paymentDialog;
+    private CountDownTimer paymentTimer;
     private final Set<String> handledPayments = new HashSet<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Session.restore(this);
         if (!Session.isLoggedIn()) {
             Session.kickToLogin(this, false);
             return;
@@ -209,9 +216,56 @@ public class BlihActivity extends AppCompatActivity {
                 .setPositiveButton("Zapłać", (d, w) -> respond(p, true))
                 .setNegativeButton("Odrzuć", (d, w) -> respond(p, false))
                 .show();
+
+        // Count down the time left to approve and close the dialog once the payment has expired,
+        // so the payer isn't left with a prompt the backend will refuse.
+        TextView title = v.findViewById(R.id.pay_title);
+        CharSequence baseTitle = title.getText();
+        cancelPaymentTimer();
+        paymentTimer = new CountDownTimer(paymentTimeLeft(p), 1000) {
+            @Override
+            public void onTick(long ms) {
+                long s = (ms + 999) / 1000;
+                title.setText(String.format(Locale.getDefault(), "%s (%d:%02d)", baseTitle, s / 60, s % 60));
+            }
+
+            @Override
+            public void onFinish() {
+                paymentTimer = null;
+                if (paymentDialog == null) return;
+                paymentDialog.dismiss();
+                paymentDialog = null;
+                handledPayments.add(p.getPaymentId());
+                showResult("Czas minął", "Płatność nie została potwierdzona w ciągu 2 minut", false, 0);
+            }
+        }.start();
+    }
+
+    private void cancelPaymentTimer() {
+        if (paymentTimer != null) {
+            paymentTimer.cancel();
+            paymentTimer = null;
+        }
+    }
+
+    /** Time left to approve, from the server's initiatedAt (UTC), clamped against clock skew. */
+    private static long paymentTimeLeft(BlihPaymentResponse p) {
+        long left = PAYMENT_TTL_MS;
+        String at = p.getInitiatedAt();
+        if (at != null && at.length() >= 19) {
+            try {
+                SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.ROOT);
+                f.setTimeZone(TimeZone.getTimeZone("UTC"));
+                Date started = f.parse(at.substring(0, 19));
+                if (started != null) left = started.getTime() + PAYMENT_TTL_MS - System.currentTimeMillis();
+            } catch (Exception ignored) {}
+        }
+        // The server only returns payments that are still pending, so never show less than a few seconds.
+        return Math.max(5_000, Math.min(PAYMENT_TTL_MS, left));
     }
 
     private void respond(BlihPaymentResponse p, boolean accept) {
+        cancelPaymentTimer();
         paymentDialog = null;
         handledPayments.add(p.getPaymentId());
         actionInFlight = true;
@@ -295,6 +349,7 @@ public class BlihActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         if (timer != null) timer.cancel();
+        cancelPaymentTimer();
         pollHandler.removeCallbacks(pollRunnable);
         if (paymentDialog != null) paymentDialog.dismiss();
     }

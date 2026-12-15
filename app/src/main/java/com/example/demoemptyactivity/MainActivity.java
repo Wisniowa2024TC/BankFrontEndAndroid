@@ -42,7 +42,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        ApiClient.init(this);
+        Session.restore(this);
 
         // Already logged in (e.g. relaunch from recents) -> go straight to dashboard
         if (Session.isLoggedIn()) {
@@ -181,6 +181,7 @@ public class MainActivity extends AppCompatActivity {
                     Session.accountNo = nz(auth.getAccountNo());
                     Session.currency = auth.getCurrency() != null ? auth.getCurrency() : "PLN";
                     Session.balance = auth.getBalance();
+                    Session.save(MainActivity.this);
                     prefs().edit().putString("last_email", email).apply();
                     etPassword.setText("");
                     openDashboard();

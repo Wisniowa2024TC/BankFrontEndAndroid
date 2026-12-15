@@ -84,6 +84,7 @@ public class BankMainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Session.restore(this);
         if (!Session.isLoggedIn()) {
             Session.kickToLogin(this, false);
             return;
