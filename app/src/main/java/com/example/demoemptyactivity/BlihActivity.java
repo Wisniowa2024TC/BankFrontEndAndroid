@@ -28,7 +28,10 @@ import java.util.Set;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.widget.Toast;
 public class BlihActivity extends AppCompatActivity {
 
     private static final long CODE_TTL_MS = 120_000;
@@ -64,7 +67,7 @@ public class BlihActivity extends AppCompatActivity {
         getWindow().setStatusBarColor(0xFFFFD5E1);
         getWindow().setNavigationBarColor(0xFFFFD5E1);
 
-        tvCode = findViewById(R.id.textView9);
+        tvCode = findViewById(R.id.blih_kod);
         tvTimer = findViewById(R.id.textView7);
         findViewById(R.id.button4).setOnClickListener(v -> finish());
 
@@ -152,7 +155,22 @@ public class BlihActivity extends AppCompatActivity {
         tvTimer.setText("Dotknij, aby spróbować ponownie");
         snack(msg);
     }
+    public void copy(View view) {
+        if (!codeActive) {
+            snack("Najpierw wygeneruj aktywny kod BLIH");
+            return;
+        }
+        TextView codeView = findViewById(R.id.blih_kod);
+        String code = codeView.getText().toString().replace(" ", "");
 
+        ClipboardManager clipboard =
+                (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+
+        ClipData clip = ClipData.newPlainText("Kod BLIH", code);
+        clipboard.setPrimaryClip(clip);
+
+        Toast.makeText(this, "Kod BLIH skopiowany ♡", Toast.LENGTH_SHORT).show();
+    }
     private void showCode(String code) {
         codeActive = true;
         tvCode.setAlpha(1f);
