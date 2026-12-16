@@ -64,6 +64,7 @@
         android:textSize="50sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.535"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/textView6" />
 
@@ -112,9 +113,12 @@
         android:background="?attr/selectableItemBackgroundBorderless"
         android:onClick="copy"
         android:padding="14dp"
+        app:layout_constraintBottom_toBottomOf="@+id/button4"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.516"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/blih_kod"
+        app:layout_constraintVertical_bias="0.088"
         app:srcCompat="@drawable/ic_copy" />
 
 
