@@ -73,8 +73,6 @@ public class BankMainActivity extends AppCompatActivity {
     private boolean fetchInFlight = false;
     private boolean transferInFlight = false;
     private boolean offlineShown = false;
-
-    // Incoming BLIH transfer we are waiting for the sender to approve
     private String blihWaitingId;
     private double blihWaitingAmount;
     private long blihWaitDeadline;
@@ -583,8 +581,7 @@ public class BankMainActivity extends AppCompatActivity {
                 .setTitle("Ustawienia")
                 .setIcon(R.drawable.ic_settings)
                 .setMessage("GOONBANK Mobile 1.0\nSerwer: " + ApiClient.getBaseUrl()
-                        + "\nWaluta: " + Session.currency
-                        + "\n\nAdres serwera zmienisz na ekranie logowania.")
+                        + "\nWaluta: " + Session.currency)
                 .setPositiveButton("Zamknij", null)
                 .show();
     }

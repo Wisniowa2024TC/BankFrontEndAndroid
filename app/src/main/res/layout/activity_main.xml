@@ -152,14 +152,5 @@
                 android:layout_height="wrap_content"
                 android:text="Zarejestruj się" />
         </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_server"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Serwer"
-            android:textSize="12sp"
-            app:cornerRadius="20dp" />
     </LinearLayout>
 </ScrollView>

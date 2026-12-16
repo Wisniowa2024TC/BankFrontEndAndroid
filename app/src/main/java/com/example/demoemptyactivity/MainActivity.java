@@ -3,7 +3,6 @@ package com.example.demoemptyactivity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.text.InputType;
 import android.util.Patterns;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
@@ -19,7 +18,6 @@ import com.example.demoemptyactivity.network.ApiClient;
 import com.example.demoemptyactivity.network.LoginRequest;
 import com.example.demoemptyactivity.network.LoginResponse;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -36,13 +34,11 @@ public class MainActivity extends AppCompatActivity {
     private TextInputLayout passwordLayout;
     private MaterialButton btnLogin;
     private View progress;
-    private MaterialButton btnServer;
     private boolean loading = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        ApiClient.init(this);
 
         // Already logged in (e.g. relaunch from recents) -> go straight to dashboard
         if (Session.isLoggedIn()) {
@@ -81,7 +77,6 @@ public class MainActivity extends AppCompatActivity {
         passwordLayout = findViewById(R.id.haslo_layout);
         btnLogin = findViewById(R.id.btn_login);
         progress = findViewById(R.id.login_progress);
-        btnServer = findViewById(R.id.btn_server);
 
         String lastEmail = prefs().getString("last_email", "");
         etEmail.setText(lastEmail);
@@ -94,8 +89,6 @@ public class MainActivity extends AppCompatActivity {
         });
         findViewById(R.id.btn_go_register).setOnClickListener(v ->
                 startActivityForResult(new Intent(this, RegisterActivity.class), REQ_REGISTER));
-        btnServer.setOnClickListener(v -> showServerDialog());
-        updateServerLabel();
 
         if (getIntent().getBooleanExtra("EXPIRED", false)) {
             Snackbar.make(root, "Sesja wygasła — zaloguj się ponownie", Snackbar.LENGTH_LONG).show();
@@ -104,40 +97,6 @@ public class MainActivity extends AppCompatActivity {
 
     private SharedPreferences prefs() {
         return getSharedPreferences("goonbank", MODE_PRIVATE);
-    }
-
-    private void updateServerLabel() {
-        btnServer.setText("Serwer: " + ApiClient.getBaseUrl().replace("http://", "").replace("https://", "").replaceAll("/$", ""));
-    }
-
-    private void showServerDialog() {
-        View view = getLayoutInflater().inflate(R.layout.dialog_deposit, null);
-        TextInputLayout layout = view.findViewById(R.id.amount_layout);
-        EditText input = view.findViewById(R.id.amount);
-        view.findViewById(R.id.amount_chips).setVisibility(View.GONE);
-        layout.setHint("Adres serwera");
-        layout.setSuffixText(null);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        input.setText(ApiClient.getBaseUrl());
-        input.setSelectAllOnFocus(true);
-
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Serwer GoonBank")
-                .setIcon(R.drawable.ic_server)
-                .setView(view)
-                .setPositiveButton("Zapisz", (d, w) -> {
-                    String url = input.getText().toString().trim();
-                    if (!url.isEmpty()) {
-                        ApiClient.setBaseUrl(this, url);
-                        updateServerLabel();
-                    }
-                })
-                .setNeutralButton("Domyślny", (d, w) -> {
-                    ApiClient.setBaseUrl(this, ApiClient.DEFAULT_BASE_URL);
-                    updateServerLabel();
-                })
-                .setNegativeButton("Anuluj", null)
-                .show();
     }
 
     private void setLoading(boolean l) {
